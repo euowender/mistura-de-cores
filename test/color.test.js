@@ -86,3 +86,30 @@ test("every catalog color can reach a strong score", () => {
       swatch.name + " only reached score " + CM.scoreFor(bestDelta));
   }
 });
+
+test("blue plus yellow makes green, like real paint", () => {
+  const byId = Object.fromEntries(pigments.map((p) => [p.id, p.hex]));
+  const mix = CM.mixPaints([
+    { hex: byId.azul, amount: 1 },
+    { hex: byId.amarelo, amount: 2 },
+  ]);
+  assert.ok(mix.g > mix.r && mix.g > mix.b, "expected greenish, got " + CM.rgbToHex(mix));
+  const lime = swatches.find((s) => s.name === "Verde Limão");
+  assert.ok(CM.scoreFor(CM.deltaE(mix, CM.hexToRgb(lime.hex))) >= 65);
+});
+
+test("intuitive recipes score well and scoring is forgiving", () => {
+  const byId = Object.fromEntries(pigments.map((p) => [p.id, p.hex]));
+  const score = (recipe, targetName) => {
+    const mix = CM.mixPaints(recipe.map(([id, n]) => ({ hex: byId[id], amount: n })));
+    const target = swatches.find((s) => s.name === targetName);
+    return CM.scoreFor(CM.deltaE(mix, CM.hexToRgb(target.hex)));
+  };
+  assert.ok(score([["verde", 2], ["amarelo", 2]], "Verde Limão") >= 65);
+  assert.ok(score([["vermelho", 1], ["amarelo", 1]], "Laranja Vivo") >= 80);
+  assert.ok(score([["magenta", 1], ["branco", 4]], "Rosa Algodão") >= 80);
+  // A wrong but reasonable recipe should not be crushed to near zero.
+  assert.ok(score([["vermelho", 1], ["azul", 2], ["amarelo", 2]], "Verde Limão") >= 28);
+  assert.ok(CM.scoreFor(9) >= 75);
+  assert.ok(CM.scoreFor(46) >= 28);
+});
