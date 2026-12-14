@@ -4,12 +4,12 @@
   else root.ColorCatalog = factory();
 })(typeof self !== "undefined" ? self : this, function () {
   const pigments = [
-    { id: "vermelho", name: "Vermelho", hex: "#D62828" },
-    { id: "azul", name: "Azul", hex: "#1D4ED8" },
-    { id: "amarelo", name: "Amarelo", hex: "#F5C518" },
-    { id: "verde", name: "Verde", hex: "#1E9E5A" },
-    { id: "magenta", name: "Magenta", hex: "#D6336C" },
-    { id: "ciano", name: "Ciano", hex: "#12A5B4" },
+    { id: "vermelho", name: "Vermelho", hex: "#DE2A26" },
+    { id: "azul", name: "Azul", hex: "#1D55D6" },
+    { id: "amarelo", name: "Amarelo", hex: "#F6CE1B" },
+    { id: "verde", name: "Verde", hex: "#17A05C" },
+    { id: "magenta", name: "Magenta", hex: "#DB2777" },
+    { id: "ciano", name: "Ciano", hex: "#0AA6C2" },
     { id: "branco", name: "Branco", hex: "#FFFFFF" },
     { id: "preto", name: "Preto", hex: "#1A1A1A" },
   ];
@@ -28,7 +28,7 @@
     { name: "Mar Profundo", hex: "#14506B", category: "Natureza" },
     { name: "Areia da Praia", hex: "#E3CFA3", category: "Natureza" },
     { name: "Céu de Tempestade", hex: "#4A5D75", category: "Natureza" },
-    { name: "Folha Nova", hex: "#7FB069", category: "Natureza" },
+    { name: "Folha Nova", hex: "#74B96A", category: "Natureza" },
     { name: "Pôr do Sol", hex: "#E76F51", category: "Natureza" },
     { name: "Rio Turquesa", hex: "#2A9D8F", category: "Natureza" },
     { name: "Terracota", hex: "#C1663E", category: "Terra" },
@@ -43,7 +43,7 @@
     { name: "Rosa Choque", hex: "#C94F7C", category: "Vibrantes" },
     { name: "Laranja Vivo", hex: "#E46B21", category: "Vibrantes" },
     { name: "Azul Royal", hex: "#304CD0", category: "Vibrantes" },
-    { name: "Verde Limão", hex: "#8FAE3C", category: "Vibrantes" },
+    { name: "Verde Limão", hex: "#82AE42", category: "Vibrantes" },
     { name: "Vermelho Carmim", hex: "#C1273F", category: "Vibrantes" },
     { name: "Turquesa Neon", hex: "#14919B", category: "Vibrantes" },
     { name: "Amarelo Ouro", hex: "#E8B10E", category: "Vibrantes" },

@@ -38,45 +38,92 @@
     );
   }
 
+  // Organic paint pool: a wobbly blob, smaller than the card, with the
+  // mixed color flat and clear to judge, subtle swirls and droplets of
+  // each pigment around the edge.
+  const POOL_WOBBLE = [1.02, 0.92, 1.07, 0.95, 1.05, 0.91, 1.08, 0.96, 1.03, 0.93, 1.06, 0.97];
+
+  function poolPath(cx, cy, rx, ry) {
+    const pts = POOL_WOBBLE.map((w, i) => {
+      const a = (i / POOL_WOBBLE.length) * Math.PI * 2;
+      return [cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w];
+    });
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => {
+      const [nx, ny] = pts[(i + 1) % pts.length];
+      const mx = (x + nx) / 2, my = (y + ny) / 2;
+      if (i === 0) ctx.moveTo(mx, my);
+      else {
+        const [px, py] = pts[i];
+        ctx.quadraticCurveTo(px, py, mx, my);
+      }
+    });
+    const [fx, fy] = pts[0];
+    const [lx, ly] = pts[pts.length - 1];
+    ctx.quadraticCurveTo(fx, fy, (fx + pts[1][0]) / 2, (fy + pts[1][1]) / 2);
+    void lx; void ly;
+    ctx.closePath();
+  }
+
   function drawPalette() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (drops.length === 0) return;
+    const cx = canvas.width / 2, cy = canvas.height / 2;
+    if (drops.length === 0) {
+      ctx.save();
+      poolPath(cx, cy, 205, 118);
+      ctx.strokeStyle = "rgba(111,106,94,0.35)";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([10, 9]);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
     const mix = currentMix();
     const mixHex = CM.rgbToHex(mix);
-    // Base pool of mixed paint.
+    const grow = Math.min(1, drops.length / 14);
+    const rx = 182 + grow * 40, ry = 112 + grow * 24;
+    // Soft shadow under the pool.
     ctx.save();
-    ctx.beginPath();
-    ctx.ellipse(360, 270, 300, 205, 0, 0, Math.PI * 2);
-    ctx.fillStyle = mixHex;
-    ctx.globalAlpha = 0.92;
+    poolPath(cx, cy + 12, rx, ry);
+    ctx.fillStyle = "rgba(60,45,20,0.16)";
     ctx.fill();
     ctx.restore();
-    // Strokes of each drop, swirling toward the mix.
-    drops.forEach((drop, i) => {
-      const rand = mulberry(drop.seed);
-      ctx.save();
-      ctx.strokeStyle = drop.hex;
-      ctx.globalAlpha = 0.18;
-      ctx.lineCap = "round";
-      for (let s = 0; s < 3; s++) {
-        ctx.lineWidth = 10 + rand() * 16;
-        ctx.beginPath();
-        const cx = drop.x + (rand() - 0.5) * 120;
-        const cy = drop.y + (rand() - 0.5) * 90;
-        ctx.moveTo(cx - 90 + rand() * 60, cy + 40 - rand() * 80);
-        ctx.quadraticCurveTo(cx, cy - 70 + rand() * 60, cx + 90 - rand() * 60, cy + 30 - rand() * 60);
-        ctx.stroke();
-      }
-      ctx.restore();
-      void i;
-    });
-    // Gloss.
+    // The pool itself: flat mixed color, easy to judge against the target.
     ctx.save();
+    poolPath(cx, cy, rx, ry);
+    ctx.fillStyle = mixHex;
+    ctx.fill();
+    ctx.clip();
+    // Gentle swirls, light and dark, like paint still being stirred.
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.strokeStyle = i % 2 ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)";
+      ctx.lineWidth = 30 - i * 6;
+      ctx.lineCap = "round";
+      const yy = cy - ry * 0.45 + i * ry * 0.45;
+      ctx.moveTo(cx - rx * 0.75, yy + 16);
+      ctx.bezierCurveTo(cx - rx * 0.25, yy - 26, cx + rx * 0.25, yy + 26, cx + rx * 0.75, yy - 14);
+      ctx.stroke();
+    }
+    // Gloss.
     ctx.beginPath();
-    ctx.ellipse(255, 165, 150, 52, -0.5, 0, Math.PI * 2);
+    ctx.ellipse(cx - rx * 0.38, cy - ry * 0.52, rx * 0.34, ry * 0.20, -0.45, 0, Math.PI * 2);
     ctx.fillStyle = "rgba(255,255,255,0.20)";
     ctx.fill();
     ctx.restore();
+    // Droplets of each pigment around the pool.
+    drops.forEach((drop) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(drop.x, drop.y, drop.r, 0, Math.PI * 2);
+      ctx.fillStyle = drop.hex;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(drop.x - drop.r * 0.3, drop.y - drop.r * 0.35, drop.r * 0.32, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      ctx.fill();
+      ctx.restore();
+    });
   }
 
   function mulberry(seed) {
@@ -114,6 +161,8 @@
       $("current-hex").textContent = hex;
       $("drops-count").textContent = drops.length + (drops.length === 1 ? " gota" : " gotas");
     }
+    $("pigments").hidden = submitted;
+    document.querySelector(".actions").hidden = submitted;
     $("undo").disabled = drops.length === 0 || submitted;
     $("clear").disabled = drops.length === 0 || submitted;
     $("submit").disabled = drops.length === 0 || submitted;
@@ -131,14 +180,50 @@
 
   function addDrop(pigment) {
     if (submitted) return;
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 0.98 + Math.random() * 0.14;
     drops.push({
       pigmentId: pigment.id,
       hex: pigment.hex,
-      x: 170 + Math.random() * 380,
-      y: 150 + Math.random() * 240,
-      seed: Math.floor(Math.random() * 1e9),
+      x: canvas.width / 2 + Math.cos(angle) * 248 * dist,
+      y: canvas.height / 2 + Math.sin(angle) * 148 * dist,
+      r: 8 + Math.random() * 5,
     });
     render();
+  }
+
+
+  // One friendly hint after submitting, based on how the mix missed.
+  function hintFor(mix, score) {
+    if (score >= 80) return "Mandou bem. Essa receita fica guardada no seu recorde.";
+    const mine = CM.rgbToLab(mix);
+    const goal = CM.rgbToLab(CM.hexToRgb(target.hex));
+    const map = counts();
+    const hue = (lab) => Math.atan2(lab.b, lab.a) * 180 / Math.PI;
+    const goalHue = hue(goal), myHue = hue(mine);
+    const goalChroma = Math.hypot(goal.a, goal.b);
+    if (goalChroma > 18 && goalHue > 100 && goalHue < 175 && map.vermelho) {
+      return "Dica: verde nasce de azul + amarelo, ou verde + amarelo. Vermelho suja o verde.";
+    }
+    if (mine.l < goal.l - 14) return "Dica: ficou escura. Pinga branco para clarear sem mudar a cor.";
+    if (mine.l > goal.l + 14) return "Dica: ficou clara demais. Mais pigmento, ou uma gota de preto.";
+    let diff = goalHue - myHue;
+    while (diff > 180) diff -= 360;
+    while (diff < -180) diff += 360;
+    if (goalChroma > 15 && Math.abs(diff) > 35) {
+      const names = { vermelho: 40, amarelo: 95, verde: 140, ciano: -165, azul: -60, magenta: -20 };
+      let bestId = null, bestDist = 1e9;
+      for (const [id, h] of Object.entries(names)) {
+        let d = Math.abs(h - goalHue); if (d > 180) d = 360 - d;
+        if (d < bestDist) { bestDist = d; bestId = id; }
+      }
+      const pigment = pigments.find((p) => p.id === bestId);
+      return "Dica: puxa mais para " + pigment.name.toLowerCase() + ". Pinga mais " + pigment.name.toLowerCase() + " na próxima.";
+    }
+    if (Math.hypot(mine.a, mine.b) < goalChroma - 14) {
+      return "Dica: ficou apagada. Mais pigmento vivo e menos branco ou preto.";
+    }
+    return "Dica: você está na família certa. Ajusta uma gota por vez.";
   }
 
   // Pigment buttons.
@@ -151,7 +236,7 @@
     btn.setAttribute("aria-label", "Pingar " + pigment.name);
     btn.innerHTML =
       '<span class="count">0</span><span class="blob"></span><span class="pname"></span>';
-    btn.querySelector(".blob").style.background = pigment.hex;
+    btn.style.setProperty("--pigment", pigment.hex);
     btn.querySelector(".pname").textContent = pigment.name;
     btn.addEventListener("click", () => addDrop(pigment));
     pigmentBox.appendChild(btn);
@@ -191,9 +276,9 @@
     $("result-recipe").textContent =
       "Receita: " +
       pigments.filter((p) => map[p.id]).map((p) => map[p.id] + "x " + p.name).join(", ");
+    $("result-dica").textContent = hintFor(mix, score);
     $("result").hidden = false;
     render();
-    $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
     $("result-grade").focus({ preventScroll: true });
   });
 
