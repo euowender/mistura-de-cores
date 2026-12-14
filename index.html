@@ -30,7 +30,7 @@
   </section>
 
   <section class="palette card" aria-label="Paleta de mistura">
-    <canvas id="canvas" width="720" height="520" role="img" aria-label="Paleta com a tinta misturada"></canvas>
+    <canvas id="canvas" width="720" height="400" role="img" aria-label="Paleta com a tinta misturada"></canvas>
     <div class="palette-empty" id="palette-empty">
       <p>Toque nos pigmentos para pingar tinta na paleta.</p>
       <p class="hint">Misture até chegar perto da cor alvo.</p>
@@ -63,6 +63,7 @@
       <figure><span id="compare-mine"></span><figcaption>Sua cor<br><strong id="compare-mine-hex"></strong></figcaption></figure>
     </div>
     <p class="recipe" id="result-recipe"></p>
+    <p class="dica" id="result-dica"></p>
     <div class="result-actions">
       <button id="retry" class="btn" type="button">Tentar de novo</button>
       <button id="next" class="btn btn-primary" type="button">Próxima cor</button>
@@ -84,7 +85,7 @@
 </aside>
 
 <footer>
-  <p>Mistura subtrativa aproximada. Pontuação por distância de cor Delta E.</p>
+  <p>Mistura de tinta aproximada, como na paleta de verdade. Nota pela distância de cor.</p>
 </footer>
 
 <script src="js/color.js"></script>
