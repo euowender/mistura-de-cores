@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mistura de Cores</title>
+<meta name="description" content="Jogo de misturar tintas: acerte a cor alvo combinando pigmentos na paleta.">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='35' cy='40' r='26' fill='%23D62828' fill-opacity='.85'/%3E%3Ccircle cx='65' cy='40' r='26' fill='%231D4ED8' fill-opacity='.85'/%3E%3Ccircle cx='50' cy='66' r='26' fill='%23F5C518' fill-opacity='.85'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="topbar">
+  <h1>Mistura<span>de Cores</span></h1>
+  <div class="topbar-actions">
+    <div class="streak" title="Rodadas jogadas"><strong id="rounds">0</strong><small>rodadas</small></div>
+    <button id="open-book" class="btn btn-ghost" type="button">Catálogo</button>
+  </div>
+</header>
+
+<main>
+  <section class="target card" aria-label="Cor alvo">
+    <div class="target-swatch" id="target-swatch"></div>
+    <div class="target-info">
+      <p class="eyebrow">Faça esta cor</p>
+      <h2 id="target-name">Água Pálida</h2>
+      <p class="target-meta"><span class="hex" id="target-hex">#95C1C4</span>
+      <span class="best" id="target-best">Melhor: ainda não</span></p>
+    </div>
+    <button id="skip" class="btn btn-small" type="button" title="Trocar de cor">Trocar</button>
+  </section>
+
+  <section class="palette card" aria-label="Paleta de mistura">
+    <canvas id="canvas" width="720" height="520" role="img" aria-label="Paleta com a tinta misturada"></canvas>
+    <div class="palette-empty" id="palette-empty">
+      <p>Toque nos pigmentos para pingar tinta na paleta.</p>
+      <p class="hint">Misture até chegar perto da cor alvo.</p>
+    </div>
+    <div class="current" id="current" hidden>
+      <span class="current-dot" id="current-dot"></span>
+      <span>Sua mistura <strong id="current-hex">#FFFFFF</strong></span>
+      <span class="drops" id="drops-count"></span>
+    </div>
+  </section>
+
+  <section class="pigments" id="pigments" aria-label="Pigmentos"></section>
+
+  <section class="actions">
+    <button id="undo" class="btn" type="button" disabled>Desfazer</button>
+    <button id="clear" class="btn" type="button" disabled>Limpar</button>
+    <button id="submit" class="btn btn-primary" type="button" disabled>Enviar</button>
+  </section>
+
+  <section class="result card" id="result" hidden aria-live="polite">
+    <div class="result-score">
+      <strong id="result-points">0</strong>
+      <div>
+        <h3 id="result-grade" tabindex="-1">Muito perto</h3>
+        <p id="result-detail"></p>
+      </div>
+    </div>
+    <div class="compare">
+      <figure><span id="compare-target"></span><figcaption>Alvo<br><strong id="compare-target-hex"></strong></figcaption></figure>
+      <figure><span id="compare-mine"></span><figcaption>Sua cor<br><strong id="compare-mine-hex"></strong></figcaption></figure>
+    </div>
+    <p class="recipe" id="result-recipe"></p>
+    <div class="result-actions">
+      <button id="retry" class="btn" type="button">Tentar de novo</button>
+      <button id="next" class="btn btn-primary" type="button">Próxima cor</button>
+    </div>
+  </section>
+</main>
+
+<div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+<aside class="sheet" id="book" hidden role="dialog" aria-modal="true" aria-label="Catálogo de cores">
+  <div class="sheet-head">
+    <div>
+      <h2>Catálogo de cores</h2>
+      <p>Escolha uma cor para jogar ou veja seu melhor resultado.</p>
+    </div>
+    <button id="close-book" class="btn btn-small" type="button">Fechar</button>
+  </div>
+  <nav class="filters" id="filters" aria-label="Filtrar por categoria"></nav>
+  <div class="swatch-grid" id="swatch-grid"></div>
+</aside>
+
+<footer>
+  <p>Mistura subtrativa aproximada. Pontuação por distância de cor Delta E.</p>
+</footer>
+
+<script src="js/color.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
